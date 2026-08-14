@@ -1,5 +1,5 @@
-name: 'Register build artifacts in Platform'
-description: 'Report artifact data and version produced by a GHA workflow run to the CloudBees platform.'
+name: 'Register build artifacts in Unify'
+description: 'Report artifact data and version produced by a GHA workflow run to CloudBees Unify.'
 
 branding:
   icon: 'command'
@@ -7,7 +7,7 @@ branding:
 
 inputs:
   cloudbees-url:
-    description: 'The CloudBees platform URL.'
+    description: 'The CloudBees Unify URL.'
     required: false
     default: "https://api.cloudbees.io"
   name:
@@ -28,17 +28,21 @@ inputs:
   label:
     description: 'The list of label of the artifact.'
   commit:
-    description: 'The commit ID from the source repository, used when registering the build artifact in CloudBees platform.'
+    description: 'The commit ID from the source repository, used when registering the build artifact in CloudBees Unify.'
     default: ${{ github.sha }}
   repository-url:
-    description: 'The clone URL of the source repository, used when registering the build artifact in CloudBees platform.'
+    description: 'The clone URL of the source repository, used when registering the build artifact in CloudBees Unify.'
     default: ${{ github.server_url }}/${{ github.repository }}
   ref:
-    description: 'The tag or branch of the source repository, used when registering the build artifact in CloudBees platform.'
+    description: 'The tag or branch of the source repository, used when registering the build artifact in CloudBees Unify.'
     default: ${{ github.ref }}
   component-id:
     description: >
       The ID of the component associated with the artifact. If not provided, the default is the component ID where the GHA workflow is located.
+  job-id:
+    description: 'The ID of the job to associate the build with.'
+    required: false
+    default: ${{ job.check_run_id }}
 
 outputs:
   cbp_artifact_id:
@@ -46,7 +50,7 @@ outputs:
 
 runs:
   using: "docker"
-  image: "docker://public.ecr.aws/l7o7z1g8/actions/gha-register-build-artifact:main-7b73e70a7a28ddd30cd7eaf62cc62f9bbae3f354"
+  image: "docker://public.ecr.aws/l7o7z1g8/actions/gha-register-build-artifact:main-08fe1dd9a3ccb9951dc180a63ed3dabd53ce6398"
   env:
     CLOUDBEES_API_URL: ${{ inputs.cloudbees-url }}
     ARTIFACT_NAME: ${{ inputs.name }}
@@ -59,3 +63,4 @@ runs:
     ARTIFACT_COMMIT: ${{ inputs.commit }}
     ARTIFACT_REF: ${{ inputs.ref }}
     ARTIFACT_COMPONENT_ID: ${{ inputs.component-id }}
+    JOB_CHECK_RUN_ID: ${{ inputs.job-id }}
